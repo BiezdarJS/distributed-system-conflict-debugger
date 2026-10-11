@@ -28,7 +28,7 @@ export const scheduledOperationsMock: ScheduledOperation[] = [
       },
       source: ClientTypeEnum.ClientB,
       baseVersion: 1,
-      logicalTimestamp: 2000,
+      logicalTimestamp: 1000,
     },
     state: {
       status: 'IN_FLIGHT',

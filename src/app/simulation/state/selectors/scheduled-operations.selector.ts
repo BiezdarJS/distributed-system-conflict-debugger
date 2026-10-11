@@ -8,3 +8,10 @@ export const selectScheduledOperationsEvents = createSelector(
   selectScheduledOperationsEntries,
   (entries) => entries.map((item) => item.event),
 );
+
+export const selectLogicalTimestampById = (id: string) => {
+  return createSelector(
+    selectScheduledOperationsEntries,
+    (entries) => entries.find((item) => item.event.id === id)?.event.logicalTimestamp,
+  );
+};

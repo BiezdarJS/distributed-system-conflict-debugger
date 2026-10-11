@@ -2,7 +2,7 @@ import { Component, inject, Signal } from '@angular/core';
 import { ScheduledOperationsList } from './scheduled-events/scheduled-operations-list/scheduled-operations-list';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
-import { selectScheduledOperationsEvents } from '../../../state/selectors/scheduled-operations.reducer';
+import { selectScheduledOperationsEvents } from '../../../state/selectors/scheduled-operations.selector';
 import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 import { selectSimulationEventsEntries } from '../../../state/selectors/simulation-events.selector';
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ClientTypeLabels } from '@shared/consts/client-type-label.const';
 import { ClientTypeEnum } from '@shared/enums/client-type.enum';
 import { NgClass } from '@angular/common';
@@ -6,6 +6,8 @@ import { ClientBadgePipe } from '@shared/pipes/client-badge-pipe';
 import { DsIconsComponent } from '@shared/ui/ds-icons/ds-icons.component';
 import { FormsModule } from '@angular/forms';
 import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
+import { Store } from '@ngrx/store';
+import { selectLogicalTimestampById } from '../../../../../state/selectors/scheduled-operations.selector';
 
 @Component({
   selector: 'li[ds-scheduled-operation]',
@@ -17,8 +19,25 @@ import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation
 export class ScheduledOperation {
   readonly scheduledOperationItem = input.required<UserIntentEvent>();
 
-  readonly dispatchOffset = 50;
+  private readonly store = inject(Store);
+
+  readonly editedLogicalTimestamp = signal(50);
 
   readonly clientTypeLabels = ClientTypeLabels;
   readonly clientTypeEnum = ClientTypeEnum;
+
+  commitLogicalTimestampChange(eventId: string) {
+    const previousLogicalTimesta = this.store.selectSignal(selectLogicalTimestampById(eventId));
+    const logicalTimestamp = this.editedLogicalTimestamp();
+
+    if (previousLogicalTimesta() === logicalTimestamp) {
+      return;
+    }
+
+    this.store.dispatch({
+      type: '[Scheduled Operation Event] Change Dispatch Offset]',
+      eventId,
+      logicalTimestamp,
+    });
+  }
 }

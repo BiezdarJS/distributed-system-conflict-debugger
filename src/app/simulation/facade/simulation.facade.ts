@@ -1,15 +1,31 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
 import { Engine } from '../engine/engine';
-import { scheduledOperationsMock } from '../_mock/scheduled-operations.mock';
-import { ScheduledOperation } from '@shared/models/event/client/scheduled-operation.model';
+import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
+import { Store } from '@ngrx/store';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { selectScheduledOperationsEvents } from '../state/selectors/scheduled-operations.selector';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SimulationFacade {
-  private engine = inject(Engine);
+  private readonly engine = inject(Engine);
+  private readonly store = inject(Store);
 
-  public startSimulation(scheduledOperationsMock: ScheduledOperation[]): void {
-    this.engine.executeTasksInOrder(scheduledOperationsMock).subscribe();
+  private readonly scheduledOperations: Signal<UserIntentEvent[]> = toSignal(
+    this.store.select(selectScheduledOperationsEvents),
+    {
+      initialValue: [],
+    },
+  );
+
+  public startSimulation(): void {
+    const scheduledOperations = this.scheduledOperations();
+
+    if (!scheduledOperations) {
+      return;
+    }
+
+    this.engine.executeTasksInOrder(scheduledOperations).subscribe();
   }
 }

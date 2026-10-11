@@ -18,4 +18,24 @@ export const scheduledOperationsReducer = createReducer(
       },
     ],
   ),
+  // stwórz akcję do kótrej przekażesz parametry: logicalTimestamp + id eventu
+  on(
+    createAction(
+      '[Scheduled Operation Event] Change Dispatch Offset]',
+      props<{ eventId: string; logicalTimestamp: number }>(),
+    ),
+    (state: ScheduledOperation[], { eventId, logicalTimestamp }) => [
+      ...state.map((item) =>
+        item.event.id === eventId
+          ? {
+              event: {
+                ...item.event,
+                logicalTimestamp: logicalTimestamp,
+              },
+              state: item.state,
+            }
+          : item,
+      ),
+    ],
+  ),
 );

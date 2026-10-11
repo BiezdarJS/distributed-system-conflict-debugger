@@ -1,5 +1,8 @@
 import { Store } from '@ngrx/store';
-import { ScheduledOperation } from '@shared/models/event/client/scheduled-operation.model';
+import {
+  ScheduledOperation,
+  UserIntentEvent,
+} from '@shared/models/event/client/scheduled-operation.model';
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';
 import { UserActionInput } from '@shared/models/event/client/user-action-input.type';
 import { Observable, of, delay, tap } from 'rxjs';
@@ -14,7 +17,7 @@ export function createNewTimelineEvent(payload: UserActionInput): ScheduledOpera
       },
       source: payload.source,
       baseVersion: 1,
-      logicalTimestamp: Date.now(),
+      logicalTimestamp: 1000,
     },
     state: {
       status: 'QUEUED',
@@ -25,17 +28,17 @@ export function createNewTimelineEvent(payload: UserActionInput): ScheduledOpera
 // export function
 
 export function createDispatched$(
-  operation: ScheduledOperation,
+  operation: UserIntentEvent,
   store: Store,
 ): Observable<SimulationEvent> {
   return of({
     id: crypto.randomUUID(),
     type: 'OPERATION_DISPATCHED',
-    logicalTimestamp: operation.event.logicalTimestamp,
-    source: operation.event.source,
-    operationId: operation.event.id,
+    logicalTimestamp: operation.logicalTimestamp,
+    source: operation.source,
+    operationId: operation.id,
   } satisfies SimulationEvent).pipe(
-    delay(operation.event.logicalTimestamp),
+    delay(operation.logicalTimestamp),
     tap((simulationEventDispatched) => {
       store.dispatch({
         type: '[Simulation Timeline Event] Operation Dispatched]',
