@@ -27,10 +27,10 @@ export class ScheduledOperation {
   readonly clientTypeEnum = ClientTypeEnum;
 
   commitLogicalTimestampChange(eventId: string) {
-    const previousLogicalTimesta = this.store.selectSignal(selectLogicalTimestampById(eventId));
+    const previousLogicalTimestamp = this.store.selectSignal(selectLogicalTimestampById(eventId));
     const logicalTimestamp = this.editedLogicalTimestamp();
 
-    if (previousLogicalTimesta() === logicalTimestamp) {
+    if (previousLogicalTimestamp() === logicalTimestamp) {
       return;
     }
 

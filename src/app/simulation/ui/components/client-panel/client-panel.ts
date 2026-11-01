@@ -18,7 +18,7 @@ import { UserActionInput } from '@shared/models/event/client/user-action-input.t
 import { DsIconsComponent } from '@shared/ui/ds-icons/ds-icons.component';
 import { InputShared } from '@shared/ui/input-shared/input-shared';
 import { TextareaShared } from '@shared/ui/textarea-shared/textarea-shared';
-import { filter, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, map, pairwise, startWith, Subject, tap } from 'rxjs';
 import { DatePipe, NgClass } from '@angular/common';
 import { ClientBadgePipe } from '@shared/pipes/client-badge-pipe';
 
@@ -53,7 +53,6 @@ export class ClientPanel implements OnInit {
 
   // userActions contains all the actions logged in client-panel box
   userActions = signal<UserInteractionEventLog[]>([]);
-  lastTitleValue = signal<string>('');
 
   readonly title = new FormControl('', { nonNullable: true });
   readonly description = new FormControl('', { nonNullable: true });
@@ -91,12 +90,13 @@ export class ClientPanel implements OnInit {
   private initializeTitleUpdateStream() {
     this.refreshTrigger$
       .pipe(
-        filter(() => {
-          const newTitleValue = this.title.getRawValue();
-          return newTitleValue !== this.lastTitleValue();
-        }),
+        tap(() => this.userActions.update(() => [])),
+        map(() => this.title.getRawValue()),
+        startWith(this.title.getRawValue()),
+        pairwise(),
+        filter(([previousTitle, currentTitle]) => previousTitle !== currentTitle),
       )
-      .subscribe(() => {
+      .subscribe(([_, newTitle]) => {
         const client = this.client();
         if (client === null) {
           return;
@@ -115,11 +115,9 @@ export class ClientPanel implements OnInit {
 
         this.userActionInput.emit({
           type: 'UPDATE_TITLE',
-          value: this.title.getRawValue(),
+          value: newTitle,
           source: client,
         });
-
-        this.lastTitleValue.set(this.title.getRawValue());
       });
   }
 }

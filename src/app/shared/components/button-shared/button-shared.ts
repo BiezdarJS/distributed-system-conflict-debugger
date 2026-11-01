@@ -9,9 +9,9 @@ import { Component, input, output } from '@angular/core';
 export class ButtonShared {
   public readonly textContent = input<string>('');
 
-  public readonly pressed = output<void>();
+  public readonly activated = output<void>();
 
   public onClick(): void {
-    this.pressed.emit();
+    this.activated.emit();
   }
 }

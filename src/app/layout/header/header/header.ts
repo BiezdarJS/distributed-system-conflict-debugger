@@ -11,7 +11,7 @@ import { SimulationFacade } from '../../../simulation/facade/simulation.facade';
 export class Header {
   private readonly simulationFacade = inject(SimulationFacade);
 
-  public handleButtonEvent() {
+  public handleSimulationStart() {
     this.simulationFacade.startSimulation();
   }
 }

@@ -55,11 +55,10 @@ export function createInFlight$(
   return of({
     id: crypto.randomUUID(),
     type: 'OPERATION_IN_FLIGHT',
-    logicalTimestamp: 2000,
+    logicalTimestamp: operation.logicalTimestamp,
     source: operation.source,
     operationId: operation.id,
   } satisfies SimulationEvent).pipe(
-    delay(operation.logicalTimestamp),
     tap((simulationEventInFlight) => {
       store.dispatch({
         type: '[Simulation Timeline Event] Operation In Flight]',

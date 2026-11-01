@@ -17,7 +17,7 @@ export class UiPage {
 
   private readonly store = inject(Store);
 
-  buildModel(event: UserActionInput) {
+  addNewTimelineEvent(event: UserActionInput) {
     if (!event) {
       return;
     }
