@@ -1,22 +1,16 @@
 import { createReducer, on, createAction, props } from '@ngrx/store';
-import { ScheduledOperation } from '@shared/models/event/client/scheduled-operation.model';
+import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 
-const initialStateForScheduledOperation: ScheduledOperation[] = [];
+const initialStateForScheduledOperation: UserIntentEvent[] = [];
 
 export const scheduledOperationsReducer = createReducer(
   initialStateForScheduledOperation,
   on(
     createAction(
       '[Scheduled Operation Event] Add Scheduled Operation Entry]',
-      props<{ scheduledOperationEntry: ScheduledOperation }>(),
+      props<{ scheduledOperationEntry: UserIntentEvent }>(),
     ),
-    (state: ScheduledOperation[], { scheduledOperationEntry }) => [
-      ...state,
-      {
-        event: scheduledOperationEntry.event,
-        state: scheduledOperationEntry.state,
-      },
-    ],
+    (state: UserIntentEvent[], { scheduledOperationEntry }) => [...state, scheduledOperationEntry],
   ),
   // stwórz akcję do kótrej przekażesz parametry: logicalTimestamp + id eventu
   on(
@@ -24,15 +18,12 @@ export const scheduledOperationsReducer = createReducer(
       '[Scheduled Operation Event] Change Dispatch Offset]',
       props<{ eventId: string; logicalTimestamp: number }>(),
     ),
-    (state: ScheduledOperation[], { eventId, logicalTimestamp }) => [
+    (state: UserIntentEvent[], { eventId, logicalTimestamp }) => [
       ...state.map((item) =>
-        item.event.id === eventId
+        item.id === eventId
           ? {
-              event: {
-                ...item.event,
-                logicalTimestamp: logicalTimestamp,
-              },
-              state: item.state,
+              ...item,
+              logicalTimestamp: logicalTimestamp,
             }
           : item,
       ),

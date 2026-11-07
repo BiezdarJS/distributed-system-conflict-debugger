@@ -1,17 +1,17 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { ScheduledOperation } from '@shared/models/event/client/scheduled-operation.model';
+import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 
 export const selectScheduledOperationsEntries =
-  createFeatureSelector<ScheduledOperation[]>('scheduledOperations');
+  createFeatureSelector<UserIntentEvent[]>('scheduledOperations');
 
-export const selectScheduledOperationsEvents = createSelector(
+export const selectScheduledOperations = createSelector(
   selectScheduledOperationsEntries,
-  (entries) => entries.map((item) => item.event),
+  (entries) => entries,
 );
 
 export const selectLogicalTimestampById = (id: string) => {
   return createSelector(
-    selectScheduledOperationsEntries,
-    (entries) => entries.find((item) => item.event.id === id)?.event.logicalTimestamp,
+    selectScheduledOperations,
+    (entries) => entries.find((item) => item.id === id)?.logicalTimestamp,
   );
 };

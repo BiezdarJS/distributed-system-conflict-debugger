@@ -1,23 +1,60 @@
 import { inject, Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
+
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';
-import { concat, concatMap, delay, from, map, mergeMap, Observable, switchMap, timer } from 'rxjs';
-import { createDispatched$, createInFlight$ } from '../domain/event/event-state.factory';
+import { Observable, from, mergeMap, timer, of, concat, delay, concatMap } from 'rxjs';
+import {
+  createDispatched$,
+  createInFlight$,
+  createServerReceived$,
+} from '../domain/event/event-state.factory';
+import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
+import { Store } from '@ngrx/store';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Engine {
-  public executeTasksInOrder(operationsToExecute: UserIntentEvent[]): Observable<SimulationEvent> {
-    return from(operationsToExecute).pipe(
-      mergeMap((operation) =>
-        timer(operation.logicalTimestamp).pipe(
-          mergeMap(() => concat(createDispatched$(operation), createInFlight$(operation))),
+  private readonly store = inject(Store);
+
+  public executeTasksInOrder(
+    scheduledOperationsToExecute: UserIntentEvent[],
+  ): Observable<SimulationEvent> {
+    return from(scheduledOperationsToExecute).pipe(
+      mergeMap((scheduledOperation) =>
+        timer(scheduledOperation.logicalTimestamp).pipe(
+          concatMap(() =>
+            createDispatched$(scheduledOperation).pipe(
+              concatMap((dispatchedState) =>
+                concat(
+                  of(dispatchedState),
+                  createInFlight$(dispatchedState).pipe(
+                    concatMap((inFlightState) =>
+                      concat(
+                        of(inFlightState),
+                        inFlightState.delay !== undefined
+                          ? createServerReceived$(inFlightState).pipe(delay(inFlightState.delay!))
+                          : createServerReceived$(inFlightState),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
+
+  // public executeTasksInOrder(operationsToExecute: UserIntentEvent[]): Observable<SimulationEvent> {
+  //   return from(operationsToExecute).pipe(
+  //     mergeMap((operation) =>
+  //       timer(operation.logicalTimestamp).pipe(
+  //         mergeMap(() => concat(createDispatched$(operation), createInFlight$(operation))),
+  //       ),
+  //     ),
+  //   );
+  // }
 }
 
 // czyli najpierw daję 1wszy delay

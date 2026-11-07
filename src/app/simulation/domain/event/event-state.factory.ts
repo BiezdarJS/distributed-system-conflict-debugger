@@ -1,57 +1,53 @@
-import {
-  ScheduledOperation,
-  UserIntentEvent,
-} from '@shared/models/event/client/scheduled-operation.model';
+import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';
 import { UserActionInput } from '@shared/models/event/client/user-action-input.type';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 
-export function createNewTimelineEvent(payload: UserActionInput): ScheduledOperation {
+export function createNewDistributedSystemEvent(payload: UserActionInput): UserIntentEvent {
   return {
-    event: {
-      id: crypto.randomUUID(),
-      type: payload.type,
-      payload: {
-        value: payload.value,
-      },
-      source: payload.source,
-      baseVersion: 1,
-      logicalTimestamp: 1000,
+    id: crypto.randomUUID(),
+    type: payload.type,
+    payload: {
+      value: payload.value,
     },
-    state: {
-      status: 'QUEUED',
-    },
+    source: payload.source,
+    baseVersion: 1,
+    logicalTimestamp: 1000,
   };
 }
 
 // export function
 
-export function createDispatched$(operation: UserIntentEvent): Observable<SimulationEvent> {
+export function createDispatched$(
+  scheduledOperation: UserIntentEvent,
+): Observable<SimulationEvent> {
   return of({
     id: crypto.randomUUID(),
     type: 'OPERATION_DISPATCHED',
-    logicalTimestamp: operation.logicalTimestamp,
-    source: operation.source,
-    operationId: operation.id,
+    receivedAtLogicalTimestamp: scheduledOperation.logicalTimestamp,
+    source: scheduledOperation.source,
+    operationId: crypto.randomUUID(),
   } satisfies SimulationEvent);
 }
 
-export function createInFlight$(operation: UserIntentEvent): Observable<SimulationEvent> {
+export function createInFlight$(dispatchedState: SimulationEvent): Observable<SimulationEvent> {
   return of({
     id: crypto.randomUUID(),
     type: 'OPERATION_IN_FLIGHT',
-    logicalTimestamp: operation.logicalTimestamp,
-    source: operation.source,
-    operationId: operation.id,
+    receivedAtLogicalTimestamp: dispatchedState.receivedAtLogicalTimestamp,
+    delay: 2000,
+    source: dispatchedState.source,
+    operationId: dispatchedState.id,
   } satisfies SimulationEvent);
 }
 
-export function createServerReceived$(operation: UserIntentEvent): Observable<SimulationEvent> {
+export function createServerReceived$(inFlightState: SimulationEvent): Observable<SimulationEvent> {
   return of({
     id: crypto.randomUUID(),
     type: 'SERVER_RECEIVED',
-    logicalTimestamp: operation.logicalTimestamp,
-    source: operation.source,
-    operationId: operation.id,
+    receivedAtLogicalTimestamp: inFlightState.receivedAtLogicalTimestamp! + inFlightState.delay!,
+    delay: inFlightState.delay,
+    source: inFlightState.source,
+    operationId: inFlightState.id,
   } satisfies SimulationEvent);
 }

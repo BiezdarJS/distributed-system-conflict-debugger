@@ -3,12 +3,15 @@ import { ClientTypeEnum } from '@shared/enums/client-type.enum';
 export type SimulationEvent = {
   id: string;
   type: SimulationEventType;
-  logicalTimestamp: number;
   source?: ClientTypeEnum | 'SERVER';
   operationId?: string;
+  receivedAtLogicalTimestamp?: number;
+  processedAtLogicalTimestamp?: number;
+  delay?: number;
 };
 
 export type SimulationEventType =
+  | 'OPERATION_QUEUED'
   | 'OPERATION_DISPATCHED'
   | 'OPERATION_IN_FLIGHT'
   | 'SERVER_RECEIVED'

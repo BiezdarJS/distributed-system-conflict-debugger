@@ -1,6 +1,6 @@
 import { ConflictState } from './conflict/conflict-state.model';
 import { ResolutionState } from './conflict/resolution-state.model';
-import { ScheduledOperation } from './event/client/scheduled-operation.model';
+import { UserIntentEvent } from './event/client/scheduled-operation.model';
 import { SimulationEvent } from './event/client/simulation-event.model';
 import { ServerLogEntry } from './event/server/server-log-entry.model';
 import { DocumentState } from './server/document-state.model';
@@ -12,7 +12,7 @@ export type ConflictDebuggerState = {
   };
 
   // Zdarzenia w Pending Queue w Event Timeline
-  scheduledOperations: ScheduledOperation[];
+  scheduledOperations: UserIntentEvent[];
   // Zdarzenia w EVENTS w Event Timeline
   simulationTimeline: SimulationEvent[];
 
