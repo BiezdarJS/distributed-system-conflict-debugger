@@ -26,6 +26,11 @@ export class SimulationFacade {
       return;
     }
 
-    this.engine.executeTasksInOrder(scheduledOperations).subscribe();
+    this.engine.executeTasksInOrder(scheduledOperations).subscribe((simulationEventRecorded) => {
+      this.store.dispatch({
+        type: '[Simulation Timeline Event] Event Recorded]',
+        simulationEventRecorded,
+      });
+    });
   }
 }

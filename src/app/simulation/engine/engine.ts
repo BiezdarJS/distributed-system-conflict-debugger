@@ -2,20 +2,18 @@ import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';
-import { concatMap, from, mergeMap, Observable } from 'rxjs';
+import { concat, concatMap, delay, from, map, mergeMap, Observable, switchMap, timer } from 'rxjs';
 import { createDispatched$, createInFlight$ } from '../domain/event/event-state.factory';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Engine {
-  private readonly store = inject(Store);
-
   public executeTasksInOrder(operationsToExecute: UserIntentEvent[]): Observable<SimulationEvent> {
     return from(operationsToExecute).pipe(
       mergeMap((operation) =>
-        createDispatched$(operation, this.store).pipe(
-          concatMap((eventInDispatchState) => createInFlight$(eventInDispatchState, this.store)),
+        timer(operation.logicalTimestamp).pipe(
+          mergeMap(() => concat(createDispatched$(operation), createInFlight$(operation))),
         ),
       ),
     );

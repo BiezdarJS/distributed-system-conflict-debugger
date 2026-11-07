@@ -7,19 +7,9 @@ export const simulationTimelineReducer = createReducer(
   initialStateForSimulationTimeline,
   on(
     createAction(
-      '[Simulation Timeline Event] Operation Dispatched]',
-      props<{ simulationEventDispatched: SimulationEvent }>(),
+      '[Simulation Timeline Event] Event Recorded]',
+      props<{ simulationEventRecorded: SimulationEvent }>(),
     ),
-    (state: SimulationEvent[], { simulationEventDispatched }) => [
-      ...state,
-      simulationEventDispatched,
-    ],
-  ),
-  on(
-    createAction(
-      '[Simulation Timeline Event] Operation In Flight]',
-      props<{ simulationEventInFlight: SimulationEvent }>(),
-    ),
-    (state: SimulationEvent[], { simulationEventInFlight }) => [...state, simulationEventInFlight],
+    (state: SimulationEvent[], { simulationEventRecorded }) => [...state, simulationEventRecorded],
   ),
 );
