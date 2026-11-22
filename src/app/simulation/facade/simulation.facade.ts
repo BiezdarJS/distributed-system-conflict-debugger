@@ -3,8 +3,8 @@ import { Engine } from '../engine/engine';
 
 import { Store } from '@ngrx/store';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { selectScheduledOperations } from '../state/selectors/scheduled-operations.selector';
 import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
+import { scheduledOperationsQuery } from '../state/selectors/scheduled-operations.selector';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +14,7 @@ export class SimulationFacade {
   private readonly store = inject(Store);
 
   private readonly scheduledOperations: Signal<UserIntentEvent[]> = toSignal(
-    this.store.select(selectScheduledOperations),
+    this.store.select(scheduledOperationsQuery),
     {
       initialValue: [],
     },

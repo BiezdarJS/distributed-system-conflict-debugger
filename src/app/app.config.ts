@@ -12,6 +12,8 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { environment } from '../environments/environment';
 import { simulationTimelineReducer } from './simulation/state/reducers/simulation-events.reducer';
 import { scheduledOperationsReducer } from './simulation/state/reducers/scheduled-operations.reducer';
+import { serverReducer } from './simulation/state/reducers/server.reducer';
+import { clientsReducer } from './simulation/state/reducers/clients.reducer';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,6 +23,8 @@ export const appConfig: ApplicationConfig = {
     provideStore({
       scheduledOperations: scheduledOperationsReducer,
       simulationTimeline: simulationTimelineReducer,
+      clients: clientsReducer,
+      server: serverReducer,
     }),
     provideEffects([]),
     provideStoreDevtools({

@@ -1,10 +1,12 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ClientPanel } from '../../components/client-panel/client-panel';
 import { ClientTypeEnum } from '@shared/enums/client-type.enum';
 import { UserActionInput } from '@shared/models/event/client/user-action-input.type';
 import { Store } from '@ngrx/store';
 import { EventTimeline } from '../../components/event-timeline/event-timeline';
 import { createNewDistributedSystemEvent } from '../../../domain/event/event-state.factory';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { clientsEntries } from '../../../state/selectors/clients.selector';
 
 @Component({
   selector: 'ds-ui-page',
@@ -17,12 +19,18 @@ export class UiPage {
 
   private readonly store = inject(Store);
 
+  private readonly clientsState = toSignal(this.store.select(clientsEntries), {
+    initialValue: null,
+  });
+
   addNewTimelineEvent(event: UserActionInput) {
-    if (!event) {
+    const clientsState = this.clientsState();
+
+    if (!event || !clientsState) {
       return;
     }
 
-    const scheduledOperationEntry = createNewDistributedSystemEvent(event);
+    const scheduledOperationEntry = createNewDistributedSystemEvent(event, clientsState);
     this.store.dispatch({
       type: '[Scheduled Operation Event] Add Scheduled Operation Entry]',
       scheduledOperationEntry,

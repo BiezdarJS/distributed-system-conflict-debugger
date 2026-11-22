@@ -6,28 +6,24 @@
     <p>EVENT TIMELINE</p>
   </header>
   <main class="bg-[#0c121e] p-4">
-    @if (scheduledOperationsData.length) {
-      <section>
-        <header class="bg-blue-900/70 backdrop-blur-sm p-4 rounded-t-lg">
-          <p>Scheduled queue</p>
-        </header>
-        <ul
-          ds-scheduled-operations-list
-          [scheduledOperationsList]="scheduledOperationsData"
-        ></ul>
-      </section>
-    }
-    @if (events.length) {
-      <section>
-        <header class="bg-blue-900/70 backdrop-blur-sm p-4 rounded-t-lg">
-          <p>EVENTS</p>
-        </header>
-        <ul
-          ds-simulation-events-list
-          [simulationEventsList]="events"
-        ></ul>
-      </section>
-    }
+    <section>
+      <header class="bg-blue-900/70 backdrop-blur-sm p-4 rounded-t-lg">
+        <p>Scheduled queue</p>
+      </header>
+      <ul
+        ds-scheduled-operations-list
+        [scheduledOperationsList]="scheduledOperationsData"
+      ></ul>
+    </section>
+    <section class="pt-8">
+      <header class="bg-blue-900/70 backdrop-blur-sm p-4 rounded-t-lg">
+        <p>EVENTS</p>
+      </header>
+      <ul
+        ds-simulation-events-list
+        [simulationEventsList]="events"
+      ></ul>
+    </section>
   </main>
   <footer></footer>
 </section>

@@ -7,7 +7,7 @@ import { DsIconsComponent } from '@shared/ui/ds-icons/ds-icons.component';
 import { FormsModule } from '@angular/forms';
 import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 import { Store } from '@ngrx/store';
-import { selectLogicalTimestampById } from '../../../../../state/selectors/scheduled-operations.selector';
+import { scheduledOperationsLogicalTimestampById } from '../../../../../state/selectors/scheduled-operations.selector';
 
 @Component({
   selector: 'li[ds-scheduled-operation]',
@@ -27,7 +27,9 @@ export class ScheduledOperation {
   readonly clientTypeEnum = ClientTypeEnum;
 
   commitLogicalTimestampChange(eventId: string) {
-    const previousLogicalTimestamp = this.store.selectSignal(selectLogicalTimestampById(eventId));
+    const previousLogicalTimestamp = this.store.selectSignal(
+      scheduledOperationsLogicalTimestampById(eventId),
+    );
     const logicalTimestamp = this.editedLogicalTimestamp();
 
     if (previousLogicalTimestamp() === logicalTimestamp) {

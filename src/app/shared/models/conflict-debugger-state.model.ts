@@ -1,9 +1,9 @@
+import { ClientsState } from './client/clients-state.model';
 import { ConflictState } from './conflict/conflict-state.model';
 import { ResolutionState } from './conflict/resolution-state.model';
 import { UserIntentEvent } from './event/client/scheduled-operation.model';
 import { SimulationEvent } from './event/client/simulation-event.model';
-import { ServerLogEntry } from './event/server/server-log-entry.model';
-import { DocumentState } from './server/document-state.model';
+import { ServerState } from './server/server-state.model';
 import { ViewMode } from './ui/view-mode.model';
 
 export type ConflictDebuggerState = {
@@ -16,15 +16,14 @@ export type ConflictDebuggerState = {
   // Zdarzenia w EVENTS w Event Timeline
   simulationTimeline: SimulationEvent[];
 
-  server: {
-    document: DocumentState;
-    // Logi eventów w Event Timeline
-    log: ServerLogEntry[];
-  };
+  // stan klienta (używany do porównań ze stanym serwera)
+  clients: ClientsState;
+  // stan serwera
+  server: ServerState;
 
-  // Global Ephemeral events that conflict
+  // Global Ephemeral events that conflict (server view)
   conflict: ConflictState | null;
-  // Global Ephemeral events that concern resolution
+  // Global Ephemeral events that concern resolution (server view)
   resolution: ResolutionState | null;
 };
 

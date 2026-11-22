@@ -1,14 +1,19 @@
 import { inject, Injectable } from '@angular/core';
 
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';
-import { Observable, from, mergeMap, timer, of, concat, delay, concatMap } from 'rxjs';
+import { Observable, from, mergeMap, timer, of, concat, delay, concatMap, defer } from 'rxjs';
 import {
+  createConflictDetected$,
   createDispatched$,
-  createInFlight$,
+  createServerApplied$,
+  createServerProcessingStarted$,
   createServerReceived$,
 } from '../domain/event/event-state.factory';
 import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 import { Store } from '@ngrx/store';
+import { detectConflict$, handleNoConflict } from '../domain/conflict/conflict-detector';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { serverReource } from '../state/selectors/server.selector';
 
 @Injectable({
   providedIn: 'root',
@@ -16,27 +21,69 @@ import { Store } from '@ngrx/store';
 export class Engine {
   private readonly store = inject(Store);
 
+  private readonly serverReourceState = toSignal(this.store.select(serverReource), {
+    initialValue: {
+      value: null,
+      version: 1,
+    },
+  });
+
   public executeTasksInOrder(
     scheduledOperationsToExecute: UserIntentEvent[],
   ): Observable<SimulationEvent> {
     return from(scheduledOperationsToExecute).pipe(
       mergeMap((scheduledOperation) =>
+        // timer jako symulacja różnego punktu startowego
         timer(scheduledOperation.logicalTimestamp).pipe(
           concatMap(() =>
             createDispatched$(scheduledOperation).pipe(
               concatMap((dispatchedState) =>
                 concat(
                   of(dispatchedState),
-                  createInFlight$(dispatchedState).pipe(
-                    concatMap((inFlightState) =>
-                      concat(
-                        of(inFlightState),
-                        inFlightState.delay !== undefined
-                          ? createServerReceived$(inFlightState).pipe(delay(inFlightState.delay!))
-                          : createServerReceived$(inFlightState),
+                  dispatchedState.delay !== undefined
+                    ? createServerReceived$(dispatchedState).pipe(
+                        // Opóźniejenie symulujące proces przesyłania pomiędzy klientem a serwerem
+                        delay(dispatchedState.delay!),
+                        concatMap((serverReceivedState) =>
+                          // Jak zapisać stan na serwerze w sytuacji jak nie będzie konfliktu?
+                          // dispatch event -> '[Server State Event] Update Resource]',
+                          // ale gdzie dodać ten dispatch...?
+                          concat(
+                            of(serverReceivedState),
+                            createServerProcessingStarted$(serverReceivedState).pipe(
+                              // Skoro of(runConflictDetector(...)) emituje wynik detekcji,
+                              // to gdzie w tym strumieniu emitujesz SERVER_PROCESSING_STARTED?
+                              concatMap((serverReceivedState) =>
+                                concat(
+                                  of(serverReceivedState),
+                                  // Sprawdzenie czy jest konflikt?
+                                  detectConflict$(
+                                    this.serverReourceState(),
+                                    serverReceivedState,
+                                  ).pipe(
+                                    // obsługa wyniku sprawdzenia konfliktu
+                                    concatMap((hasConflict): Observable<SimulationEvent> => {
+                                      // 1. Jest konflikt
+                                      if (hasConflict) {
+                                        return createConflictDetected$(serverReceivedState);
+                                      }
+
+                                      // 2. Nie ma konfliktu
+                                      return defer(() => {
+                                        handleNoConflict(this.store, serverReceivedState);
+                                        return createServerApplied$(serverReceivedState);
+                                      });
+                                    }),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )
+                    : createServerReceived$(dispatchedState).pipe(
+                        concatMap((serverReceivedState) => concat(of(serverReceivedState))),
                       ),
-                    ),
-                  ),
                 ),
               ),
             ),

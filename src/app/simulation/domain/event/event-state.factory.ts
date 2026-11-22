@@ -1,9 +1,14 @@
+import { ClientTypeEnum } from '@shared/enums/client-type.enum';
+import { ClientsState } from '@shared/models/client/clients-state.model';
 import { UserIntentEvent } from '@shared/models/event/client/scheduled-operation.model';
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';
 import { UserActionInput } from '@shared/models/event/client/user-action-input.type';
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
-export function createNewDistributedSystemEvent(payload: UserActionInput): UserIntentEvent {
+export function createNewDistributedSystemEvent(
+  payload: UserActionInput,
+  clientsState: ClientsState,
+): UserIntentEvent {
   return {
     id: crypto.randomUUID(),
     type: payload.type,
@@ -11,43 +16,86 @@ export function createNewDistributedSystemEvent(payload: UserActionInput): UserI
       value: payload.value,
     },
     source: payload.source,
-    baseVersion: 1,
+    baseVersion:
+      payload.source === ClientTypeEnum.ClientA
+        ? clientsState['clientA'].resource.version
+        : clientsState['clientB'].resource.version,
     logicalTimestamp: 1000,
   };
 }
 
-// export function
+// Domena obejmuje cykl życia symulacji
 
 export function createDispatched$(
   scheduledOperation: UserIntentEvent,
 ): Observable<SimulationEvent> {
   return of({
-    id: crypto.randomUUID(),
+    id: scheduledOperation.id,
+    baseVersion: scheduledOperation.baseVersion,
     type: 'OPERATION_DISPATCHED',
     receivedAtLogicalTimestamp: scheduledOperation.logicalTimestamp,
+    delay: 2000,
     source: scheduledOperation.source,
     operationId: crypto.randomUUID(),
   } satisfies SimulationEvent);
 }
 
-export function createInFlight$(dispatchedState: SimulationEvent): Observable<SimulationEvent> {
+export function createServerReceived$(
+  dispatchedState: SimulationEvent,
+): Observable<SimulationEvent> {
   return of({
-    id: crypto.randomUUID(),
-    type: 'OPERATION_IN_FLIGHT',
-    receivedAtLogicalTimestamp: dispatchedState.receivedAtLogicalTimestamp,
-    delay: 2000,
+    id: dispatchedState.id,
+    baseVersion: dispatchedState.baseVersion,
+    type: 'SERVER_RECEIVED',
+    receivedAtLogicalTimestamp:
+      dispatchedState.receivedAtLogicalTimestamp! + dispatchedState.delay!,
+    delay: dispatchedState.delay,
     source: dispatchedState.source,
-    operationId: dispatchedState.id,
+    operationId: crypto.randomUUID(),
   } satisfies SimulationEvent);
 }
 
-export function createServerReceived$(inFlightState: SimulationEvent): Observable<SimulationEvent> {
+export function createServerProcessingStarted$(
+  serverReceivedState: SimulationEvent,
+): Observable<SimulationEvent> {
   return of({
-    id: crypto.randomUUID(),
-    type: 'SERVER_RECEIVED',
-    receivedAtLogicalTimestamp: inFlightState.receivedAtLogicalTimestamp! + inFlightState.delay!,
-    delay: inFlightState.delay,
-    source: inFlightState.source,
-    operationId: inFlightState.id,
+    id: serverReceivedState.id,
+    baseVersion: serverReceivedState.baseVersion,
+    type: 'SERVER_PROCESSING_STARTED',
+    receivedAtLogicalTimestamp:
+      serverReceivedState.receivedAtLogicalTimestamp! + serverReceivedState.delay!,
+    delay: serverReceivedState.delay,
+    source: serverReceivedState.source,
+    operationId: crypto.randomUUID(),
+  } satisfies SimulationEvent);
+}
+
+export function createServerApplied$(
+  serverReceivedState: SimulationEvent,
+): Observable<SimulationEvent> {
+  return of({
+    id: serverReceivedState.id,
+    baseVersion: serverReceivedState.baseVersion,
+    type: 'SERVER_APPLIED',
+    receivedAtLogicalTimestamp:
+      serverReceivedState.receivedAtLogicalTimestamp! + serverReceivedState.delay!,
+    delay: serverReceivedState.delay,
+    source: serverReceivedState.source,
+    operationId: crypto.randomUUID(),
+  } satisfies SimulationEvent);
+}
+
+export function createConflictDetected$(
+  serverReceivedState: SimulationEvent,
+): Observable<SimulationEvent> {
+  return of({
+    id: serverReceivedState.id,
+    baseVersion: serverReceivedState.baseVersion,
+    type: 'CONFLICT_DETECTED',
+    receivedAtLogicalTimestamp:
+      serverReceivedState.receivedAtLogicalTimestamp! + serverReceivedState.delay!,
+    delay: serverReceivedState.delay,
+    source: serverReceivedState.source,
+    operationId: crypto.randomUUID(),
   } satisfies SimulationEvent);
 }

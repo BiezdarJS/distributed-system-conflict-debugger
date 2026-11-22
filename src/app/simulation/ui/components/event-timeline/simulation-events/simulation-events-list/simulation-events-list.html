@@ -3,7 +3,7 @@
 @if (simulationEventsListData?.length) {
   @for (
     simulationEventItem of simulationEventsListData;
-    track simulationEventItem.id;
+    track simulationEventItem;
     let last = $last
   ) {
     <li
@@ -13,4 +13,6 @@
       [ngClass]="{ 'mb-2': !last }"
     ></li>
   }
+} @else {
+  <p class="pt-4 text-center">Empty list</p>
 }

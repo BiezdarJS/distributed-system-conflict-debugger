@@ -2,6 +2,7 @@ import { ClientTypeEnum } from '@shared/enums/client-type.enum';
 
 export type SimulationEvent = {
   id: string;
+  baseVersion: number;
   type: SimulationEventType;
   source?: ClientTypeEnum | 'SERVER';
   operationId?: string;
@@ -13,8 +14,8 @@ export type SimulationEvent = {
 export type SimulationEventType =
   | 'OPERATION_QUEUED'
   | 'OPERATION_DISPATCHED'
-  | 'OPERATION_IN_FLIGHT'
   | 'SERVER_RECEIVED'
+  | 'SERVER_PROCESSING_STARTED'
   | 'SERVER_APPLIED'
   | 'SERVER_REJECTED'
   | 'CONFLICT_DETECTED'

@@ -1,4 +1,4 @@
-import { ServerLogEventType } from './server-log-event-type.model';
+import { ServerLogEventType } from '../event/server/server-log-event-type.model';
 
 export type ServerLogEntry = {
   id: string;
