@@ -63,16 +63,15 @@ export class Engine {
                                   ).pipe(
                                     // obsługa wyniku sprawdzenia konfliktu
                                     concatMap((hasConflict): Observable<SimulationEvent> => {
-                                      // 1. Jest konflikt
-                                      if (hasConflict) {
-                                        return createConflictDetected$(serverReceivedState);
+                                      if (!hasConflict) {
+                                        // 1. Nie ma konfliktu
+                                        return defer(() => {
+                                          handleNoConflict(this.store, serverReceivedState);
+                                          return createServerApplied$(serverReceivedState);
+                                        });
                                       }
-
-                                      // 2. Nie ma konfliktu
-                                      return defer(() => {
-                                        handleNoConflict(this.store, serverReceivedState);
-                                        return createServerApplied$(serverReceivedState);
-                                      });
+                                      // 2. Jest konflikt
+                                      return createConflictDetected$(serverReceivedState);
                                     }),
                                   ),
                                 ),
