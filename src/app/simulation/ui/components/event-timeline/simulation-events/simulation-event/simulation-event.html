@@ -1,7 +1,17 @@
 @let simulationEventItemData = simulationEventItem();
 
 @if (simulationEventItemData) {
-  <div class="scheduled-operation">
-    {{ simulationEventItemData.type }}
+  <time
+    class="log-timeline__time"
+    datetime="12:01:05.123"
+    >12:01:05.123</time
+  >
+  <span class="log-timeline__rail"><span class="log-timeline__dot"></span></span>
+  <div class="log-timeline__card">
+    <span class="log-timeline__badge">
+      {{ clientType() }}
+    </span>
+    {{ simulationEventItemData | clientTimelineLogText }}
   </div>
+  <span class="log-timeline__status">wysłane →</span>
 }

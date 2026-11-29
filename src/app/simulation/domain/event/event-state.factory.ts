@@ -11,7 +11,7 @@ export function createNewDistributedSystemEvent(
 ): UserIntentEvent {
   return {
     id: crypto.randomUUID(),
-    type: payload.type,
+    dataModelType: payload.dataModelType,
     payload: {
       value: payload.value,
     },
@@ -32,11 +32,13 @@ export function createDispatched$(
   return of({
     id: scheduledOperation.id,
     baseVersion: scheduledOperation.baseVersion,
-    type: 'OPERATION_DISPATCHED',
-    receivedAtLogicalTimestamp: scheduledOperation.logicalTimestamp,
-    delay: 2000,
+    eventType: 'OPERATION_DISPATCHED',
+    payload: scheduledOperation.payload,
     source: scheduledOperation.source,
     operationId: crypto.randomUUID(),
+    receivedAtLogicalTimestamp: scheduledOperation.logicalTimestamp,
+    delay: 2000,
+    dataModelType: scheduledOperation.dataModelType,
   } satisfies SimulationEvent);
 }
 
@@ -46,12 +48,14 @@ export function createServerReceived$(
   return of({
     id: dispatchedState.id,
     baseVersion: dispatchedState.baseVersion,
-    type: 'SERVER_RECEIVED',
+    eventType: 'SERVER_RECEIVED',
+    payload: dispatchedState.payload,
     receivedAtLogicalTimestamp:
       dispatchedState.receivedAtLogicalTimestamp! + dispatchedState.delay!,
     delay: dispatchedState.delay,
     source: dispatchedState.source,
     operationId: crypto.randomUUID(),
+    dataModelType: dispatchedState.dataModelType,
   } satisfies SimulationEvent);
 }
 
@@ -61,12 +65,14 @@ export function createServerProcessingStarted$(
   return of({
     id: serverReceivedState.id,
     baseVersion: serverReceivedState.baseVersion,
-    type: 'SERVER_PROCESSING_STARTED',
+    eventType: 'SERVER_PROCESSING_STARTED',
     receivedAtLogicalTimestamp:
       serverReceivedState.receivedAtLogicalTimestamp! + serverReceivedState.delay!,
-    delay: serverReceivedState.delay,
+    payload: serverReceivedState.payload,
     source: serverReceivedState.source,
     operationId: crypto.randomUUID(),
+    delay: serverReceivedState.delay,
+    dataModelType: serverReceivedState.dataModelType,
   } satisfies SimulationEvent);
 }
 
@@ -76,12 +82,14 @@ export function createServerApplied$(
   return of({
     id: serverReceivedState.id,
     baseVersion: serverReceivedState.baseVersion,
-    type: 'SERVER_APPLIED',
+    eventType: 'SERVER_APPLIED',
+    payload: serverReceivedState.payload,
     receivedAtLogicalTimestamp:
       serverReceivedState.receivedAtLogicalTimestamp! + serverReceivedState.delay!,
-    delay: serverReceivedState.delay,
     source: serverReceivedState.source,
     operationId: crypto.randomUUID(),
+    delay: serverReceivedState.delay,
+    dataModelType: serverReceivedState.dataModelType,
   } satisfies SimulationEvent);
 }
 
@@ -91,11 +99,13 @@ export function createConflictDetected$(
   return of({
     id: serverReceivedState.id,
     baseVersion: serverReceivedState.baseVersion,
-    type: 'CONFLICT_DETECTED',
+    eventType: 'CONFLICT_DETECTED',
+    payload: serverReceivedState.payload,
     receivedAtLogicalTimestamp:
       serverReceivedState.receivedAtLogicalTimestamp! + serverReceivedState.delay!,
-    delay: serverReceivedState.delay,
     source: serverReceivedState.source,
     operationId: crypto.randomUUID(),
+    delay: serverReceivedState.delay,
+    dataModelType: serverReceivedState.dataModelType,
   } satisfies SimulationEvent);
 }
