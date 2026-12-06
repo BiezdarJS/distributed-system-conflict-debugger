@@ -4,4 +4,7 @@
   <div class="scheduled-operation">
     {{ simulationEventItemData.type }}
   </div>
+  @if (simulationEventItemData.eventType === 'OPERATION_DISPATCHED') {
+    <span class="log-timeline__status">wysłane →</span>
+  }
 }

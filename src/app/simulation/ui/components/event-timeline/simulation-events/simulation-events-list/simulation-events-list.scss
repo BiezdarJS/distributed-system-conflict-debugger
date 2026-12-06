@@ -1,0 +1,143 @@
+@use 'colors';
+
+:host {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+
+  // Firefox i nowoczesne przeglądarki
+  scrollbar-width: thin;
+  scrollbar-color: #34578d #111827;
+
+  // Alternatywne stylowanie dla WebKit
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #111827;
+    border-radius: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #34578d;
+    border-radius: 8px;
+    border: 2px solid #111827;
+
+    &:hover {
+      background: #3b82f6;
+    }
+
+    &:active {
+      background: #2563eb;
+    }
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
+  &.log-timeline {
+    --rail-w: 24px;
+    --col-gap: 12px;
+    --row-gap: 12px;
+    --line: rgb(255 255 255 / 0.12);
+    --bg: #0f1218;
+
+    list-style: none;
+    margin: 0;
+    padding: 12px 0 0;
+    container-type: inline-size;
+
+    display: grid;
+    grid-template-columns: max-content var(--rail-w) minmax(0, 1fr) auto;
+    column-gap: var(--col-gap);
+    row-gap: var(--row-gap);
+
+    // ── wiersz ───────────────────────────────
+    &__item {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid; // ← klucz: wspólne kolumny
+      align-items: center;
+    }
+  }
+}
+
+.log-timeline {
+  $b: &; // referencja do bloku, przydaje się w :has()
+
+  // ── wiersz ───────────────────────────────
+  &__item {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid; // ← klucz: wspólne kolumny
+    align-items: center;
+
+    @each $name, $color in colors.$event-colors {
+      &--#{$name} {
+        --accent: #{$color};
+      }
+    }
+  }
+
+  // ── wiersz konfliktu: wychodzi z kolumn osi ──
+  &__item--conflict {
+    grid-column: 1 / -1;
+    display: flex; // nadpisuje subgrid z __item
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-block-start: var(--row-gap); // większy odstęp niż między zdarzeniami
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+    // box-shadow: 0 0 24px -8px color-mix(in srgb, var(--accent) 50%, transparent);
+
+    #{$b}__time {
+      color: rgb(255 255 255 / 0.85);
+    }
+  }
+
+  &__alert-icon {
+    flex: none;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  &__badge--ghost {
+    color: #ffb000;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    font-size: 0.875rem;
+  }
+
+  &__message {
+    flex: 1 1 16rem; // na wąskim ekranie zawija się pod spód
+    margin: 0;
+    color: var(--accent);
+    font-weight: 600;
+
+    strong {
+      font-weight: 800;
+    }
+  }
+
+  // ── cięcie osi wokół konfliktu ──
+  @at-root {
+    // oś kończy się na środku wiersza PRZED konfliktem…
+    #{$b}__item:has(+ #{$b}__item--conflict) #{$b}__rail::before {
+      bottom: 50%;
+    }
+    // …i zaczyna od nowa na środku wiersza PO nim (gdy konflikt jest w środku logu)
+    #{$b}__item--conflict + #{$b}__item #{$b}__rail::before {
+      top: 50%;
+    }
+  }
+}

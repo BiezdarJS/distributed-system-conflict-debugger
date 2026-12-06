@@ -7,10 +7,11 @@ import { EventTimeline } from '../../components/event-timeline/event-timeline';
 import { createNewDistributedSystemEvent } from '../../../domain/event/event-state.factory';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { clientsEntries } from '../../../state/selectors/clients.selector';
+import { ServerPanel } from '../../components/server-panel/server-panel';
 
 @Component({
   selector: 'ds-ui-page',
-  imports: [ClientPanel, EventTimeline],
+  imports: [ClientPanel, EventTimeline, ServerPanel],
   templateUrl: './ui-page.html',
   styleUrl: './ui-page.scss',
 })

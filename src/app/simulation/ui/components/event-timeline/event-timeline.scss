@@ -1,3 +1,48 @@
-section {
+:host {
+  display: block;
+  contain: size;
+  min-height: 0;
+  align-self: stretch;
+}
+
+:host > section {
   height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  > header {
+    flex-shrink: 0;
+  }
+
+  > main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+
+    > section:first-child {
+      flex-shrink: 0;
+    }
+
+    > section:last-child {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+
+      > header {
+        flex-shrink: 0;
+      }
+
+      > ol {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        align-content: start;
+        padding-right: 15px;
+      }
+    }
+  }
 }

@@ -1,4 +1,19 @@
-<ds-button-shared
-  textContent="Start"
-  (activated)="handleSimulationStart()"
-/>
+<section class="header-buttons">
+  <ds-button-shared
+    textContent="Start"
+    [icon]="'play'"
+    (activated)="handleSimulationStart()"
+  />
+  <ds-button-shared
+    textContent="Pause"
+    [icon]="'pause'"
+  />
+  <ds-button-shared
+    textContent="Step"
+    [icon]="'forward-step'"
+  />
+  <ds-button-shared
+    textContent="Slow (0.5x)"
+    [icon]="'stopwatch'"
+  />
+</section>

@@ -17,19 +17,16 @@ export const serverReducer = createReducer(
   on(
     createAction(
       '[Server State Event] Update Resource]',
-      props<{ scheduledOperations: UserIntentEvent[]; serverReceivedState: SimulationEvent }>(),
+      props<{ serverReceivedState: SimulationEvent }>(),
     ),
     // zrób dla scheduledOperations zrób find a następnie ze znaleznionego przypisz przypisz 1.payload.value i 2.base version
-    (state: ServerState, { scheduledOperations, serverReceivedState }) => {
-      const scheduledOperation = scheduledOperations?.find(
-        (item) => item.id === serverReceivedState.id,
-      );
-      console.log('scheduledOperations: ', scheduledOperations);
+    (state: ServerState, { serverReceivedState }) => {
+      // const simulationEvent = simulationEvents?.find((item) => item.id === serverReceivedState.id);
       return {
         ...state,
         resource: {
-          value: scheduledOperation?.payload.value,
-          version: scheduledOperation?.baseVersion ? scheduledOperation?.baseVersion : 1,
+          value: serverReceivedState?.payload.value,
+          version: serverReceivedState?.baseVersion ? serverReceivedState?.baseVersion + 1 : 1,
         },
       };
     },

@@ -13,6 +13,7 @@ type IconSize = 48 | 40 | 32 | 24 | 22 | 20 | 16 | 14 | 12;
       class="ds-icon"
       [ngStyle]="{
         '--ds-icon-size': size() + 'px',
+        '--ds-icon-color': color(),
       }"
     >
       <span
@@ -24,9 +25,10 @@ type IconSize = 48 | 40 | 32 | 24 | 22 | 20 | 16 | 14 | 12;
   styleUrl: './ds-icons.component.scss',
 })
 export class DsIconsComponent {
-  basic: InputSignal<TEcIconsBasic> = input<TEcIconsBasic>('document-text');
-  extra: InputSignal<TEcIconsExtra> = input<TEcIconsExtra>('document-text');
+  basic: InputSignal<TEcIconsBasic | null> = input<TEcIconsBasic | null>(null);
+  extra: InputSignal<TEcIconsExtra | null> = input<TEcIconsExtra | null>(null);
   size: InputSignal<IconSize> = input<IconSize>(24);
+  color: InputSignal<string> = input<string>('');
 
   iconRef = viewChild<ElementRef>('icon');
 

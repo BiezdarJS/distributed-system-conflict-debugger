@@ -1,4 +1,11 @@
-import { Component, input } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  ElementRef,
+  HostBinding,
+  inject,
+  input,
+} from '@angular/core';
 import { SimulationEvent as SimulationEventComponent } from '../simulation-event/simulation-event';
 import { SimulationEvent } from '@shared/models/event/client/simulation-event.model';
 import { NgClass } from '@angular/common';
@@ -11,4 +18,18 @@ import { NgClass } from '@angular/common';
 })
 export class SimulationEventsList {
   readonly simulationEventsList = input.required<SimulationEvent[]>();
+
+  readonly clienTypeEnum = ClientTypeEnum;
+
+  private readonly elRef = inject(ElementRef);
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.simulationEventsList();
+
+      const element = this.elRef.nativeElement;
+
+      element.scrollTop = element.scrollHeight;
+    });
+  }
 }

@@ -1,0 +1,163 @@
+:host {
+  &.log-timeline {
+    // linia zaczyna się i kończy na środku pierwszego/ostatniego wiersza
+
+    &__item:first-child &__rail::before {
+      top: 50%;
+    }
+    &__item:last-child &__rail::before {
+      bottom: 50%;
+    }
+  }
+}
+
+.log-timeline {
+  --rail-w: 24px;
+  --col-gap: 12px;
+  --row-gap: 12px;
+  --line: rgb(255 255 255 / 0.12);
+  --bg: #0f1218;
+
+  // ── czas ─────────────────────────────────
+  &__time {
+    font:
+      500 0.875rem/1 ui-monospace,
+      monospace;
+    font-variant-numeric: tabular-nums; // cyfry równej szerokości
+    color: rgb(255 255 255 / 0.7);
+  }
+
+  // ── oś ───────────────────────────────────
+  &__rail {
+    position: relative;
+    align-self: stretch; // pełna wysokość wiersza
+
+    // pionowa linia; wychodzi w row-gap, żeby segmenty się stykały
+    &::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: calc(var(--row-gap) / -2);
+      bottom: calc(var(--row-gap) / -2);
+      width: 2px;
+      translate: -50% 0;
+      background: var(--line);
+    }
+
+    // poziomy „tick” do karty
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      right: calc(var(--col-gap) * -1);
+      height: 2px;
+      translate: 0 -50%;
+      background: var(--line);
+    }
+  }
+
+  &__dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: 12px;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  // ── karta (flex w środku) ────────────────
+  &__card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    grid-column: 3 / span 2;
+    min-width: 0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    width: auto !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+    color: color-mix(in srgb, var(--accent) 40%, white);
+    &:has(+ .log-timeline__status) {
+      grid-column: 3 / span 1;
+    }
+  }
+
+  &__badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    aspect-ratio: 1;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.75rem;
+  }
+
+  &__icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+  }
+
+  // ── status ───────────────────────────────
+  &__status {
+    grid-column: 4; // zawsze w 4. kolumnie
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.04);
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+    & + span.log-timeline__card {
+      grid-column: 3 / span 1;
+    }
+  }
+}
+
+// ── wąskie ekrany: czas nad kartą, status pod ─
+@container (max-width: 520px) {
+  :host {
+    .log-timeline__item:not(.log-timeline__item--conflict) {
+      display: grid;
+      grid-template-columns: var(--rail-w) minmax(0, 1fr);
+      grid-template-areas:
+        'rail time'
+        'rail card'
+        'rail status';
+      grid-template-rows: auto auto auto;
+      row-gap: 4px;
+      column-gap: var(--col-gap);
+      min-width: 0;
+
+      .log-timeline__time {
+        grid-area: time;
+      }
+
+      .log-timeline__rail {
+        grid-area: rail;
+      }
+
+      .log-timeline__card,
+      .log-timeline__card:has(+ .log-timeline__status),
+      .log-timeline__status + span.log-timeline__card {
+        grid-area: card;
+      }
+
+      .log-timeline__status {
+        grid-area: status;
+        justify-self: start;
+      }
+    }
+  }
+}
