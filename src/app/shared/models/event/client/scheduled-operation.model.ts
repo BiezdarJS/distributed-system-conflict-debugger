@@ -2,7 +2,7 @@ import { ClientTypeEnum } from '@shared/enums/client-type.enum';
 
 export type UserIntentEvent = {
   id: string;
-  type: 'UPDATE_TITLE' | 'UPDATE_DESCRIPTION';
+  dataModelType: 'TEXT' | 'COUNTER' | 'ENUM' | 'LIST';
   payload: {
     value: string;
   };

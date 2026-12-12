@@ -1,7 +1,7 @@
 import { ClientTypeEnum } from '@shared/enums/client-type.enum';
 
 export type UserActionInput = {
-  type: 'UPDATE_TITLE';
+  dataModelType: 'TEXT' | 'COUNTER' | 'ENUM' | 'LIST';
   value: string;
   source: ClientTypeEnum.ClientA | ClientTypeEnum.ClientB;
 };
