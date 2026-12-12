@@ -11,7 +11,7 @@ import { SimulationEvent } from '@shared/models/event/client/simulation-event.mo
 import { NgClass } from '@angular/common';
 
 @Component({
-  selector: 'ul[ds-simulation-events-list]',
+  selector: 'ol[ds-simulation-events-list]',
   imports: [SimulationEventComponent, NgClass],
   templateUrl: './simulation-events-list.html',
   styleUrl: './simulation-events-list.scss',
@@ -22,7 +22,17 @@ export class SimulationEventsList {
   readonly clienTypeEnum = ClientTypeEnum;
 
   private readonly elRef = inject(ElementRef);
+  private readonly elRef = inject(ElementRef);
 
+  constructor() {
+    afterRenderEffect(() => {
+      this.simulationEventsList();
+
+      const element = this.elRef.nativeElement;
+
+      element.scrollTop = element.scrollHeight;
+    });
+  }
   constructor() {
     afterRenderEffect(() => {
       this.simulationEventsList();
