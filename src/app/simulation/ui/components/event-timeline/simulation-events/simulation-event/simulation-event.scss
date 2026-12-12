@@ -1,162 +1,281 @@
 @use 'colors' as colors;
 
-$event-colors: (
-  user-a: #3b82f6,
-  user-b: #ef4444,
-  server: #a855f7,
-  success: #22c55e,
-);
+// ══════════════════════════════════════════
+// HOST — pojedynczy wiersz timeline
+// ══════════════════════════════════════════
 
 :host {
-  &.log-timeline {
-    // linia zaczyna się i kończy na środku pierwszego/ostatniego wiersza
+  grid-column: 1 / -1;
 
-    &__item:first-child &__rail::before {
-      top: 50%;
-    }
-    &__item:last-child &__rail::before {
-      bottom: 50%;
-    }
-  }
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: auto;
+
+  align-items: center;
+  min-width: 0;
+
+  --event-accent: var(--accent, #3b82f6);
 }
 
-.log-timeline {
-  --rail-w: 24px;
-  --col-gap: 12px;
-  --row-gap: 12px;
-  --line: rgb(255 255 255 / 0.12);
-  --bg: #0f1218;
+// ══════════════════════════════════════════
+// ELEMENTY WIERSZA
+// ══════════════════════════════════════════
 
+.log-timeline {
   // ── czas ─────────────────────────────────
+
   &__time {
+    grid-column: 1;
+    grid-row: 1;
+
     font:
       500 0.875rem/1 ui-monospace,
       monospace;
-    font-variant-numeric: tabular-nums; // cyfry równej szerokości
+
+    font-variant-numeric: tabular-nums;
     color: rgb(255 255 255 / 0.7);
+    white-space: nowrap;
   }
 
   // ── oś ───────────────────────────────────
-  &__rail {
-    position: relative;
-    align-self: stretch; // pełna wysokość wiersza
 
-    // pionowa linia; wychodzi w row-gap, żeby segmenty się stykały
+  &__rail {
+    grid-column: 2;
+    grid-row: 1;
+
+    position: relative;
+    align-self: stretch;
+    min-width: 0;
+
+    // Pionowa linia
     &::before {
       content: '';
       position: absolute;
+
       left: 50%;
-      top: calc(var(--row-gap) / -2);
-      bottom: calc(var(--row-gap) / -2);
+
+      top: var(--rail-start, calc(var(--row-gap) / -2));
+
+      bottom: var(--rail-end, calc(var(--row-gap) / -2));
+
       width: 2px;
       translate: -50% 0;
       background: var(--line);
     }
 
-    // poziomy „tick” do karty
+    // Poziome połączenie z kartą
     &::after {
       content: '';
       position: absolute;
+
       top: 50%;
       left: 50%;
       right: calc(var(--col-gap) * -1);
+
       height: 2px;
       translate: 0 -50%;
       background: var(--line);
     }
   }
 
+  // ── kropka ───────────────────────────────
+
   &__dot {
     position: absolute;
+
     top: 50%;
     left: 50%;
     z-index: 1;
+
     width: 12px;
     aspect-ratio: 1;
+
     translate: -50% -50%;
     border-radius: 50%;
-    background: var(--accent);
+
+    background: var(--event-accent);
+
     box-shadow:
       0 0 0 3px var(--bg),
-      0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+      0 0 0 6px color-mix(in srgb, var(--event-accent) 30%, transparent);
   }
 
-  // ── karta (flex w środku) ────────────────
+  // ── karta ────────────────────────────────
+
   &__card {
+    grid-column: 3 / 5;
+    grid-row: 1;
+
     display: flex;
     align-items: center;
     gap: 10px;
-    grid-column: 3 / span 2;
+
     min-width: 0;
+    box-sizing: border-box;
+
     padding: 12px 16px;
     border-radius: 8px;
-    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-    background: color-mix(in srgb, var(--accent) 12%, var(--bg));
-    color: color-mix(in srgb, var(--accent) 40%, white);
-    &:has(+ .log-timeline__status) {
-      grid-column: 3 / span 1;
-    }
+
+    border: 1px solid color-mix(in srgb, var(--event-accent) 35%, transparent);
+
+    background: color-mix(in srgb, var(--event-accent) 12%, var(--bg));
+
+    color: color-mix(in srgb, var(--event-accent) 40%, white);
   }
+
+  // ── tekst karty ──────────────────────────
+
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // ── badge ────────────────────────────────
 
   &__badge {
     display: grid;
     place-items: center;
+
     flex: none;
     width: 22px;
     aspect-ratio: 1;
+
     border-radius: 5px;
-    background: var(--accent);
+    background: var(--event-accent);
     color: #fff;
+
     font-weight: 700;
     font-size: 0.75rem;
   }
+
+  // ── ikona ────────────────────────────────
 
   &__icon {
     flex: none;
     width: 18px;
     height: 18px;
-    color: var(--accent);
+    color: var(--event-accent);
   }
 
   // ── status ───────────────────────────────
+
   &__status {
-    grid-column: 4; // zawsze w 4. kolumnie
+    grid-column: 4;
+    grid-row: 1;
+
     padding: 10px 14px;
     border-radius: 8px;
+
     background: colors.$white;
     color: colors.$black;
+
     font-weight: 600;
     white-space: nowrap;
   }
+}
 
-  // ── wąskie ekrany: czas nad kartą, status pod ─
-  @container (max-width: 520px) {
-    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+// ══════════════════════════════════════════
+// DESKTOP — kontener powyżej 520px
+// ══════════════════════════════════════════
 
-    &__item {
-      grid-template-areas:
-        'rail time'
-        'rail card'
-        'rail status';
-      row-gap: 4px;
-    }
-    &__time {
-      grid-area: time;
-    }
-    &__rail {
-      grid-area: rail;
-    }
-    &__card {
-      grid-area: card;
-    }
-    &__status {
-      grid-area: status;
-      justify-self: start;
-    }
+@container log-timeline (width > 520px) {
+  // Jeżeli istnieje status, karta zajmuje
+  // tylko trzecią kolumnę.
 
-    &__rail::after {
-      top: auto;
-      bottom: 22px;
-    } // tick na wysokości karty
+  .log-timeline__card:has(+ .log-timeline__status) {
+    grid-column: 3 / 4;
+  }
+}
+
+// ══════════════════════════════════════════
+// RESPONSIVE — kontener do 520px
+// ══════════════════════════════════════════
+
+@container log-timeline (max-width: 520px) {
+  // Host przestaje korzystać z subgrid.
+  // Każde zdarzenie otrzymuje własny grid.
+
+  :host {
+    grid-template-columns:
+      var(--rail-w)
+      minmax(0, 1fr);
+
+    grid-template-rows: auto auto auto;
+
+    column-gap: var(--col-gap);
+    row-gap: 0;
+  }
+
+  // ── czas ─────────────────────────────────
+
+  .log-timeline__time {
+    grid-column: 2;
+    grid-row: 1;
+
+    margin-block-end: 4px;
+    justify-self: start;
+  }
+
+  // ── oś ───────────────────────────────────
+
+  .log-timeline__rail {
+    grid-column: 1;
+    grid-row: 2;
+
+    &::before {
+      top: var(--rail-start, 0px);
+      bottom: var(--rail-end, 0px);
+    }
+  }
+
+  // ── karta ────────────────────────────────
+
+  .log-timeline__card {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  // ── status ───────────────────────────────
+
+  .log-timeline__status {
+    grid-column: 2;
+    grid-row: 3;
+
+    margin-block-start: 4px;
+    justify-self: start;
+
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  // ── przedłużenie pionowej osi ────────────
+  // Nad kartą i pod kartą.
+
+  :host::before,
+  :host::after {
+    content: '';
+
+    grid-column: 1;
+
+    justify-self: center;
+    align-self: stretch;
+
+    width: 2px;
+    background: var(--line);
+  }
+
+  :host::before {
+    display: var(--rail-before-display, block);
+
+    grid-row: 1;
+    margin-block-start: calc(var(--row-gap) / -2);
+  }
+
+  :host::after {
+    display: var(--rail-after-display, block);
+
+    grid-row: 3;
+    margin-block-end: calc(var(--row-gap) / -2);
   }
 }

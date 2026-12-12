@@ -1,18 +1,50 @@
-@use 'colors';
+@use 'colors' as colors;
 
 :host {
+  // ── zmienne współdzielone ────────────────
+
+  --rail-w: 24px;
+  --col-gap: 12px;
+  --row-gap: 12px;
+  --line: rgb(255 255 255 / 0.12);
+  --bg: #0f1218;
+
+  // ── rozmiar i scrollowanie ───────────────
+
   flex: 1;
+  min-width: 0;
   min-height: 0;
-  overflow-y: auto;
-  align-content: start;
   overflow-y: auto;
   scrollbar-gutter: stable;
 
-  // Firefox i nowoczesne przeglądarki
+  // ── container query ─────────────────────
+
+  container-type: inline-size;
+  container-name: log-timeline;
+
+  // ── główny grid ─────────────────────────
+
+  display: grid;
+
+  grid-template-columns:
+    max-content
+    var(--rail-w)
+    minmax(0, 1fr)
+    max-content;
+
+  column-gap: var(--col-gap);
+  row-gap: var(--row-gap);
+  align-content: start;
+
+  list-style: none;
+  margin: 0;
+  padding: 12px 0 0;
+
+  // ── scrollbar ───────────────────────────
+
   scrollbar-width: thin;
   scrollbar-color: #34578d #111827;
 
-  // Alternatywne stylowanie dla WebKit
   &::-webkit-scrollbar {
     width: 8px;
   }
@@ -39,43 +71,12 @@
   &::-webkit-scrollbar-button {
     display: none;
   }
-  &.log-timeline {
-    --rail-w: 24px;
-    --col-gap: 12px;
-    --row-gap: 12px;
-    --line: rgb(255 255 255 / 0.12);
-    --bg: #0f1218;
-
-    list-style: none;
-    margin: 0;
-    padding: 12px 0 0;
-    container-type: inline-size;
-
-    display: grid;
-    grid-template-columns: max-content var(--rail-w) minmax(0, 1fr) auto;
-    column-gap: var(--col-gap);
-    row-gap: var(--row-gap);
-
-    // ── wiersz ───────────────────────────────
-    &__item {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: subgrid; // ← klucz: wspólne kolumny
-      align-items: center;
-    }
-  }
 }
 
+// ── kolory zdarzeń ─────────────────────────
+
 .log-timeline {
-  $b: &; // referencja do bloku, przydaje się w :has()
-
-  // ── wiersz ───────────────────────────────
   &__item {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid; // ← klucz: wspólne kolumny
-    align-items: center;
-
     @each $name, $color in colors.$event-colors {
       &--#{$name} {
         --accent: #{$color};
@@ -83,21 +84,25 @@
     }
   }
 
-  // ── wiersz konfliktu: wychodzi z kolumn osi ──
+  // ── konflikt ─────────────────────────────
+
   &__item--conflict {
     grid-column: 1 / -1;
-    display: flex; // nadpisuje subgrid z __item
+    display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    margin-block-start: var(--row-gap); // większy odstęp niż między zdarzeniami
+    min-width: 0;
+
+    margin-block-start: var(--row-gap);
     padding: 12px 16px;
+
     border-radius: 8px;
     border: 1px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
-    // box-shadow: 0 0 24px -8px color-mix(in srgb, var(--accent) 50%, transparent);
 
-    #{$b}__time {
+    background: color-mix(in srgb, var(--accent) 8%, var(--bg));
+
+    .log-timeline__time {
       color: rgb(255 255 255 / 0.85);
     }
   }
@@ -113,13 +118,17 @@
     display: grid;
     place-items: center;
     width: 30px;
+
     background: color-mix(in srgb, var(--accent) 15%, transparent);
+
     border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+
     font-size: 0.875rem;
   }
 
   &__message {
-    flex: 1 1 16rem; // na wąskim ekranie zawija się pod spód
+    flex: 1 1 16rem;
+    min-width: 0;
     margin: 0;
     color: var(--accent);
     font-weight: 600;
@@ -128,16 +137,20 @@
       font-weight: 800;
     }
   }
+}
 
-  // ── cięcie osi wokół konfliktu ──
-  @at-root {
-    // oś kończy się na środku wiersza PRZED konfliktem…
-    #{$b}__item:has(+ #{$b}__item--conflict) #{$b}__rail::before {
-      bottom: 50%;
-    }
-    // …i zaczyna od nowa na środku wiersza PO nim (gdy konflikt jest w środku logu)
-    #{$b}__item--conflict + #{$b}__item #{$b}__rail::before {
-      top: 50%;
-    }
-  }
+// ── początek osi ───────────────────────────
+
+:host > .log-timeline__item:first-child,
+:host > .log-timeline__item--conflict + .log-timeline__item {
+  --rail-start: 50%;
+  --rail-before-display: none;
+}
+
+// ── koniec osi ─────────────────────────────
+
+:host > .log-timeline__item:last-child,
+:host > .log-timeline__item:has(+ .log-timeline__item--conflict) {
+  --rail-end: 50%;
+  --rail-after-display: none;
 }

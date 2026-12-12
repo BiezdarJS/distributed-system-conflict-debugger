@@ -16,17 +16,7 @@ export class SimulationEventsList {
   readonly clienTypeEnum = ClientTypeEnum;
 
   private readonly elRef = inject(ElementRef);
-  private readonly elRef = inject(ElementRef);
 
-  constructor() {
-    afterRenderEffect(() => {
-      this.simulationEventsList();
-
-      const element = this.elRef.nativeElement;
-
-      element.scrollTop = element.scrollHeight;
-    });
-  }
   constructor() {
     afterRenderEffect(() => {
       this.simulationEventsList();
