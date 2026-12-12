@@ -114,7 +114,7 @@ export class ClientPanel implements OnInit {
         });
 
         this.userActionInput.emit({
-          type: 'UPDATE_TITLE',
+          dataModelType: 'TEXT',
           value: newTitle,
           source: client,
         });

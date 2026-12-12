@@ -6,12 +6,41 @@
     track simulationEventItem;
     let last = $last
   ) {
-    <li
-      class="my-2"
-      ds-simulation-event
-      [simulationEventItem]="simulationEventItem"
-      [ngClass]="{ 'mb-2': !last }"
-    ></li>
+    @if (simulationEventItem.eventType !== 'CONFLICT_DETECTED') {
+      <li
+        class="log-timeline__item"
+        ds-simulation-event
+        [simulationEventItem]="simulationEventItem"
+        [ngClass]="{
+          'log-timeline__item--user-a': simulationEventItem.source === clienTypeEnum.ClientA,
+          'log-timeline__item--user-b': simulationEventItem.source === clienTypeEnum.ClientB,
+        }"
+      ></li>
+    } @else {
+      <li
+        class="log-timeline__item log-timeline__item--conflict"
+        role="alert"
+      >
+        <span
+          class="log-timeline__alert-icon"
+          aria-hidden="true"
+          >💥</span
+        >
+        <time
+          class="log-timeline__time"
+          datetime="12:01:11.216"
+          >12:01:11.216</time
+        >
+        <span
+          class="log-timeline__badge log-timeline__badge--ghost"
+          aria-hidden="true"
+          >💥</span
+        >
+        <p class="log-timeline__message">
+          <strong>KONFLIKT:</strong> Obaj userzy zmienili to samo pole!
+        </p>
+      </li>
+    }
   }
 } @else {
   <p class="pt-4 text-center">Empty list</p>
