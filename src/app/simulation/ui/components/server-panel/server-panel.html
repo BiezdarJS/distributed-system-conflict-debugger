@@ -1,1 +1,47 @@
-<p>server-panel works!</p>
+<header class="server-box__header bg-violet-950/70 backdrop-blur-sm p-4 rounded-t-lg px-4 py-3">
+  <span class="font-semibold pr-2">SERVER</span>
+  <span class="text-sm opacity-60">(Source of Truth)</span>
+</header>
+
+<div class="server-box__content flex flex-col gap-4 p-4 md:flex-row">
+  <!-- LEFT: Aktualny stan serwera -->
+  <section class="server-box__left flex-1 min-w-0">
+    <h3 class="mb-3 text-sm font-semibold">AKTUALNY STAN (v2)</h3>
+
+    <div class="rounded-lg border border-white/10 p-4">
+      <p class="mb-3 font-semibold">Projekt X - Plan Q2</p>
+
+      <p class="text-sm opacity-70">Opis:</p>
+      <p class="mt-1 text-sm">Plan rozwoju na Q2. Skupiamy się na nowej funkcji i ekspansji.</p>
+
+      <div class="mt-4 border-t border-white/10 pt-3">
+        <p class="text-xs opacity-70">Zaktualizowane: 12:01:06.887 przez User A</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Konflikt i jego rozwiązanie -->
+  <section class="server-box__right flex-1 min-w-0 rounded-lg border border-red-500/50 p-4">
+    <h3 class="font-semibold text-amber-400">💥 WYKRYTO KONFLIKT!</h3>
+
+    <p class="mt-3 text-sm">Pole „title” ma 2 różne wartości:</p>
+
+    <div class="mt-3 space-y-3 rounded-lg border border-white/10 p-3 text-sm">
+      <div class="flex justify-between gap-3">
+        <span class="text-red-400">− Projekt X - Plan Q2</span>
+        <span class="text-xs opacity-60">User A</span>
+      </div>
+
+      <div class="border-t border-white/10"></div>
+
+      <div class="flex justify-between gap-3">
+        <span class="text-green-400">+ Projekt Y 🚀</span>
+        <span class="text-xs opacity-60">User B</span>
+      </div>
+    </div>
+
+    <div class="mt-4 rounded-md bg-amber-500/20 p-3 text-center text-sm text-amber-300">
+      Czeka na zastosowanie strategii...
+    </div>
+  </section>
+</div>

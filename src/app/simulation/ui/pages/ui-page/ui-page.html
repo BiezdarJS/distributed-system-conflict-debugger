@@ -10,5 +10,11 @@
     [client]="ClientTypeEnum.ClientB"
     (userActionInput)="addNewTimelineEvent($event)"
   />
+
+  <aside class="sidebar">
+    <ds-simulation-controls />
+    <ds-conflict-strategies />
+  </aside>
+
   <ds-server-panel />
 </section>

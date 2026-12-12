@@ -121,6 +121,8 @@
     background: color-mix(in srgb, var(--event-accent) 12%, var(--bg));
 
     color: color-mix(in srgb, var(--event-accent) 40%, white);
+
+    font-size: 12px;
   }
 
   // ── tekst karty ──────────────────────────
@@ -231,6 +233,7 @@
   // ── karta ────────────────────────────────
 
   .log-timeline__card {
+    font-size: 12px;
     grid-column: 2;
     grid-row: 2;
   }

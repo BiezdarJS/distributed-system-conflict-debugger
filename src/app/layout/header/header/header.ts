@@ -5,6 +5,9 @@ import { SimulationFacade } from '../../../simulation/facade/simulation.facade';
 @Component({
   selector: 'ds-header',
   imports: [ButtonShared],
+  host: {
+    class: 'header',
+  },
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })

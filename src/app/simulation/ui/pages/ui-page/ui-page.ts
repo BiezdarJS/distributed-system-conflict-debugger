@@ -8,10 +8,12 @@ import { createNewDistributedSystemEvent } from '../../../domain/event/event-sta
 import { toSignal } from '@angular/core/rxjs-interop';
 import { clientsEntries } from '../../../state/selectors/clients.selector';
 import { ServerPanel } from '../../components/server-panel/server-panel';
+import { ConflictStrategies } from '../../components/conflict-strategies/conflict-strategies';
+import { SimulationControls } from '../../components/simulation-controls/simulation-controls';
 
 @Component({
   selector: 'ds-ui-page',
-  imports: [ClientPanel, EventTimeline, ServerPanel],
+  imports: [ClientPanel, EventTimeline, SimulationControls, ConflictStrategies, ServerPanel],
   templateUrl: './ui-page.html',
   styleUrl: './ui-page.scss',
 })

@@ -127,11 +127,14 @@
   }
 
   &__message {
+    display: flex;
+    flex-direction: column;
     flex: 1 1 16rem;
     min-width: 0;
     margin: 0;
     color: var(--accent);
     font-weight: 600;
+    font-size: 12px;
 
     strong {
       font-weight: 800;

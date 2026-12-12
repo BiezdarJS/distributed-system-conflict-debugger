@@ -1,7 +1,18 @@
 @let clientType = client();
 
 <section class="border-1 border-blue-300/20 rounded-lg shadow-md text-white overflow-hidden">
-  <header class="bg-blue-900/70 backdrop-blur-sm p-4 rounded-t-lg">
+  <header
+    [ngClass]="{
+      'bg-blue-900/70': clientType === clientTypeEnum.ClientA,
+      'bg-emerald-950/70': clientType === clientTypeEnum.ClientB,
+    }"
+    class="backdrop-blur-sm p-4 rounded-t-lg d-flex align-center"
+  >
+    <ds-icons
+      [basic]="'user'"
+      [size]="16"
+      [color]="'red'"
+    />
     <p class="text-white">
       {{ clientTypeLabels[clientType] }}
     </p>

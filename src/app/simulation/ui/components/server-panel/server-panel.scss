@@ -1,7 +1,8 @@
 @use 'colors';
 
 :host {
-  border: 1px solid colors.$white;
-  padding: 25px;
+  display: block;
   grid-column: 1 / span 3;
+  color: colors.$white;
+  overflow: hidden;
 }
