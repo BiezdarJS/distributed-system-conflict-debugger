@@ -1,3 +1,5 @@
+@use 'colors' as colors;
+
 $event-colors: (
   user-a: #3b82f6,
   user-b: #ef4444,
@@ -84,12 +86,16 @@ $event-colors: (
     display: flex;
     align-items: center;
     gap: 10px;
+    grid-column: 3 / span 2;
     min-width: 0;
     padding: 12px 16px;
     border-radius: 8px;
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
     background: color-mix(in srgb, var(--accent) 12%, var(--bg));
     color: color-mix(in srgb, var(--accent) 40%, white);
+    &:has(+ .log-timeline__status) {
+      grid-column: 3 / span 1;
+    }
   }
 
   &__badge {
@@ -117,8 +123,8 @@ $event-colors: (
     grid-column: 4; // zawsze w 4. kolumnie
     padding: 10px 14px;
     border-radius: 8px;
-    background: rgb(255 255 255 / 0.04);
-    color: var(--accent);
+    background: colors.$white;
+    color: colors.$black;
     font-weight: 600;
     white-space: nowrap;
   }
