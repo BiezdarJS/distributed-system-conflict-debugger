@@ -16,7 +16,7 @@ export type ConflictDebuggerState = {
   // Zdarzenia w EVENTS w Event Timeline
   simulationTimeline: SimulationEvent[];
 
-  // stan klienta (używany do porównań ze stanym serwera)
+  // stan klienta używany do porównań ze stanem serwera w celu wykrycia konfliktu
   clients: ClientsState;
   // stan serwera
   server: ServerState;
